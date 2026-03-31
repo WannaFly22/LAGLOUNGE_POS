@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - LAGLOUNGE POS</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/modern.css">
+    <style>
+        .product-thumb {
+            width: 50px;
+            aspect-ratio: 1 / 1.414;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid #edf2f7;
+        }
+        .table-modern {
+            border: none;
+            box-shadow: var(--shadow);
+            border-radius: 20px;
+            overflow: hidden;
+            background: white;
+        }
+        .table-modern thead th {
+            background-color: #f8fafc;
+            border-bottom: 2px solid #edf2f7;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            color: #718096;
+            padding: 1.2rem 1rem;
+        }
+        .table-modern tbody td {
+            padding: 1.2rem 1rem;
+            vertical-align: middle;
+            border-top: 1px solid #edf2f7;
+        }
+        .search-bar {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border: 1px solid #edf2f7;
+        }
+    </style>
+</head>
+<body>
+    <%- include('navbar') %>
+
+    <div class="container py-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+            <div>
+                <h2 class="font-weight-bold text-dark mb-1">🎮 จัดการรายการเกม</h2>
+                <p class="text-muted mb-0">คุณสามารถ เพิ่ม แก้ไข หรือลบรายการเกมได้จากที่นี่</p>
+            </div>
+            <div class="mt-3 mt-md-0">
+                <a href="/addForm" class="btn btn-primary-modern shadow-lg px-4">
+                    <span class="mr-2">✚</span> เพิ่มเกมใหม่
+                </a>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text bg-white border-right-0 rounded-left-lg">🔍</span>
+                        </div>
+                        <input type="text" id="searchInput" class="form-control form-control-modern border-left-0" placeholder="ค้นหาชื่อเกม หมวดหมู่ หรือรหัสเกม...">
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-right mt-3 mt-md-0">
+                    <span class="text-muted small font-weight-bold">พบทั้งหมด <span id="productCount" class="text-primary"><%= products.length %></span> เกม</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive table-modern">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="text-center">รูปภาพ</th>
+                        <th>ข้อมูลเกม</th>
+                        <th>หมวดหมู่</th>
+                        <th class="text-right">ราคาต่อหน่วย</th>
+                        <th class="text-center">คงเหลือในคลัง</th>
+                        <th class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="productTable">
+                    <% products.forEach(function(item){ %>
+                        <tr class="product-row">
+                            <td class="text-center">
+                                <img src="/images/products/<%= item.image %>" class="product-thumb" onerror="this.src='https://via.placeholder.com/60?text=No+Img'">
+                            </td>
+                            <td>
+                                <div class="font-weight-bold text-dark product-name"><%= item.name %></div>
+                                <div class="text-muted small">ID: <%= item._id.toString().substring(0,8) %>...</div>
+                            </td>
+                            <td>
+                                <span class="badge badge-light px-3 py-2 rounded-pill product-category"><%= item.category %></span>
+                            </td>
+                            <td class="text-right font-weight-bold text-primary">
+                                ฿<%= item.price.toLocaleString() %>
+                            </td>
+                            <td class="text-center">
+                                <% if (item.stock > 10) { %>
+                                    <span class="badge badge-success px-3 py-2 rounded-pill">
+                                        <%= item.stock %> ชิ้น
+                                    </span>
+                                <% } else if (item.stock > 0) { %>
+                                    <span class="badge badge-warning px-3 py-2 rounded-pill">
+                                        <%= item.stock %> ชิ้น (ใกล้หมด)
+                                    </span>
+                                <% } else { %>
+                                    <span class="badge badge-danger px-3 py-2 rounded-pill">
+                                        เกมหมด
+                                    </span>
+                                <% } %>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex justify-content-center" style="gap: 8px;">
+                                    <form action="/edit" method="POST" class="m-0">
+                                        <input type="hidden" name="id" value="<%= item._id %>">
+                                        <button type="submit" class="btn btn-sm btn-outline-info btn-modern px-3">
+                                            แก้ไข
+                                        </button>
+                                    </form>
+                                    <a href="/delete/<%= item._id %>" class="btn btn-sm btn-outline-danger btn-modern px-3" onclick="return confirm('คุณต้องการลบเกมชิ้นนี้ใช่หรือไม่?')">
+                                        ลบ
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <%- include('footer') %>
+
+    <script>
+        document.getElementById("searchInput").addEventListener("keyup", function () {
+            let filter = this.value.toLowerCase();
+            let rows = document.querySelectorAll(".product-row");
+            let count = 0;
+
+            rows.forEach(row => {
+                let name = row.querySelector(".product-name").textContent.toLowerCase();
+                let category = row.querySelector(".product-category").textContent.toLowerCase();
+
+                if (name.includes(filter) || category.includes(filter)) {
+                    row.style.display = "";
+                    count++;
+                } else {
+                    row.style.display = "none";
+                }
+            });
+            document.getElementById("productCount").textContent = count;
+        });
+    </script>
+
+    <script src="/js/jquery-3.4.1.slim.min.js"></script>
+    <script src="/js/popper.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+</body>
+</html>

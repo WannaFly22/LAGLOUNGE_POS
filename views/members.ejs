@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %> - LAGLOUNGE POS</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/css/modern.css" />
+    <style>
+        .members-header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border: 1px solid #edf2f7;
+        }
+        .search-box {
+            position: relative;
+        }
+        .search-box input {
+            padding-left: 40px;
+        }
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a0aec0;
+        }
+        .table-modern {
+            border: none;
+            box-shadow: var(--shadow);
+            border-radius: 20px;
+            overflow: hidden;
+            background: white;
+        }
+        .table-modern thead th {
+            background-color: #f8fafc;
+            border-bottom: 2px solid #edf2f7;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            color: #718096;
+            padding: 1.2rem 1rem;
+            font-weight: 700;
+        }
+        .table-modern tbody td {
+            padding: 1.2rem 1rem;
+            vertical-align: middle;
+            border-top: 1px solid #edf2f7;
+            font-size: 0.9rem;
+        }
+        .table-modern tbody tr:hover {
+            background-color: #f8fafc;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #a0aec0;
+        }
+    </style>
+</head>
+<body>
+    <%- include('navbar') %>
+
+    <div class="container py-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+            <div>
+                <h2 class="font-weight-bold text-dark mb-1">👥 จัดการสมาชิก</h2>
+                <p class="text-muted mb-0">ดูและจัดการข้อมูลสมาชิกทั้งหมดในระบบ</p>
+            </div>
+            <% if (user && user.role === 'Owner') { %>
+            <div class="mt-3 mt-md-0">
+                <button type="button" class="btn btn-primary btn-modern shadow-sm" data-toggle="modal" data-target="#addMemberModal">
+                    <span class="mr-2">✚</span> เพิ่มสมาชิกใหม่
+                </button>
+            </div>
+            <% } %>
+        </div>
+
+        <div class="members-header">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" class="form-control form-control-modern" placeholder="ค้นหาสมาชิกจากชื่อ อีเมล หรือเบอร์โทรศัพท์...">
+            </div>
+        </div>
+
+        <div class="table-responsive table-modern">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>ชื่อสมาชิก</th>
+                        <th>อีเมล</th>
+                        <th>เบอร์โทรศัพท์</th>
+                        <th class="text-center">แต้มสะสม</th>
+                        <th class="text-center">การจัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="memberTable">
+                    <% if (members && members.length > 0) { %>
+                        <% members.forEach(function(member){ %>
+                        <tr>
+                            <td class="font-weight-bold text-dark"><%= member.name %></td>
+                            <td class="text-muted"><%= member.email %></td>
+                            <td><%= member.phone %></td>
+                            <td class="text-center">
+                                <span class="badge badge-light px-3 py-2 rounded-pill font-weight-bold">
+                                    <%= member.points || 0 %> แต้ม
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="action-buttons justify-content-center">
+                                    <% if (user && user.role === 'Owner') { %>
+                                    <form action="/members/edit" method="POST" style="display: inline;">
+                                        <input type="hidden" name="id" value="<%= member._id %>">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary btn-modern">
+                                            ✏️ แก้ไข
+                                        </button>
+                                    </form>
+                                    <a href="/members/delete/<%= member._id %>" class="btn btn-sm btn-outline-danger btn-modern" onclick="return confirm('คุณแน่ใจว่าต้องการลบสมาชิกนี้?')">
+                                        🗑️ ลบ
+                                    </a>
+                                    <% } else { %>
+                                        <span class="text-muted small">ไม่มีสิทธิ์จัดการ</span>
+                                    <% } %>
+                                </div>
+                            </td>
+                        </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                <div style="font-size: 2rem; margin-bottom: 1rem;">📭</div>
+                                <div>ไม่มีข้อมูลสมาชิก</div>
+                            </td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal เพิ่มสมาชิก -->
+    <div class="modal fade" id="addMemberModal" tabindex="-1" role="dialog" aria-labelledby="addMemberModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+                <div class="modal-header border-0 pt-4 px-4">
+                    <h5 class="modal-title font-weight-bold" id="addMemberModalLabel">เพิ่มสมาชิกใหม่</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form action="/members/add" method="POST">
+                    <div class="modal-body p-4">
+                        <div class="form-group">
+                            <label class="small font-weight-bold text-uppercase text-muted">ชื่อ-นามสกุล</label>
+                            <input type="text" name="name" class="form-control form-control-modern" required placeholder="ระบุชื่อสมาชิก">
+                        </div>
+                        <div class="form-group">
+                            <label class="small font-weight-bold text-uppercase text-muted">อีเมล</label>
+                            <input type="email" name="email" class="form-control form-control-modern" required placeholder="example@mail.com">
+                        </div>
+                        <div class="form-group">
+                            <label class="small font-weight-bold text-uppercase text-muted">เบอร์โทรศัพท์</label>
+                            <input type="text" name="phone" class="form-control form-control-modern" required placeholder="08XXXXXXXX">
+                        </div>
+                        <div class="form-group">
+                            <label class="small font-weight-bold text-uppercase text-muted">รหัสผ่านเริ่มต้น</label>
+                            <input type="password" name="password" class="form-control form-control-modern" required placeholder="กำหนดรหัสผ่าน">
+                        </div>
+                        <div class="form-group">
+                            <label class="small font-weight-bold text-uppercase text-muted">ที่อยู่</label>
+                            <textarea name="address" class="form-control form-control-modern" rows="2" placeholder="ระบุที่อยู่ (ถ้ามี)"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pb-4 px-4">
+                        <button type="button" class="btn btn-light btn-modern" data-dismiss="modal">ยกเลิก</button>
+                        <button type="submit" class="btn btn-primary btn-modern px-4">บันทึกข้อมูล</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <%- include('footer') %>
+
+    <script>
+        document.getElementById("searchInput").addEventListener("keyup", function () {
+            let filter = this.value.toLowerCase();
+            let rows = document.querySelectorAll("#memberTable tr");
+
+            rows.forEach(row => {
+                if (row.querySelector('.empty-state')) return;
+                
+                let name = row.children[0].textContent.toLowerCase();
+                let email = row.children[1].textContent.toLowerCase();
+                let phone = row.children[2].textContent.toLowerCase();
+
+                if (
+                    name.includes(filter) ||
+                    email.includes(filter) ||
+                    phone.includes(filter)
+                ) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        });
+    </script>
+
+    <script src="/js/jquery-3.4.1.slim.min.js"></script>
+    <script src="/js/popper.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+</body>
+</html>

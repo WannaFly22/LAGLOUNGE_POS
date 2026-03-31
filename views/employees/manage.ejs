@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../navbar') %>
+    <div class="container mt-5">
+        <h2 class="text-center mb-4">จัดการข้อมูลพนักงาน</h2>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">เพิ่มพนักงานใหม่</div>
+            <div class="card-body">
+                <form action="/employees/add" method="POST">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label>Username</label>
+                            <input type="text" name="username" class="form-control" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Password</label>
+                            <input type="password" name="password" class="form-control" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>ชื่อ-นามสกุล</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>ตำแหน่ง (Role)</label>
+                            <select name="role" class="form-control">
+                                <option value="Staff">พนักงาน (Staff)</option>
+                                <option value="Owner">เจ้าของร้าน (Owner)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>เบอร์โทรศัพท์</label>
+                            <input type="text" name="phone" class="form-control">
+                        </div>
+                        <div class="col-md-3 mb-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-success w-100">บันทึกพนักงาน</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>Username</th>
+                        <th>ชื่อ-นามสกุล</th>
+                        <th>ตำแหน่ง</th>
+                        <th>เบอร์โทรศัพท์</th>
+                        <th>วันที่เริ่มงาน</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% employees.forEach(emp => { %>
+                        <tr>
+                            <td><%= emp.username %></td>
+                            <td><%= emp.name %></td>
+                            <td>
+                                <span class="badge <%= emp.role === 'Owner' ? 'badge-danger' : 'badge-info' %>">
+                                    <%= emp.role %>
+                                </span>
+                            </td>
+                            <td><%= emp.phone %></td>
+                            <td><%= new Date(emp.createdAt).toLocaleDateString() %></td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script src="/js/jquery-3.4.1.slim.min.js"></script>
+    <script src="/js/popper.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+</body>
+</html>

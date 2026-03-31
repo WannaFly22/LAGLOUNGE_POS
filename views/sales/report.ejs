@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - LAGLOUNGE POS</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/modern.css">
+    <style>
+        .report-header-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border: 1px solid #edf2f7;
+        }
+        .stat-box {
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            height: 100%;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+        .stat-box:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+        .stat-box.primary { background: #ebf8ff; color: #2b6cb0; border: 1px solid #bee3f8; }
+        .stat-box.success { background: #f0fff4; color: #2f855a; border: 1px solid #c6f6d5; }
+        .stat-box.info { background: #faf5ff; color: #6b46c1; border: 1px solid #e9d8fd; }
+        
+        .table-modern {
+            border: none;
+            box-shadow: var(--shadow);
+            border-radius: 20px;
+            overflow: hidden;
+            background: white;
+            margin-bottom: 30px;
+        }
+        .table-modern thead th {
+            background-color: #f8fafc;
+            border-bottom: 2px solid #edf2f7;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            color: #718096;
+            padding: 1.2rem 1rem;
+        }
+        .table-modern tbody td {
+            padding: 1.2rem 1rem;
+            vertical-align: middle;
+            border-top: 1px solid #edf2f7;
+            font-size: 0.9rem;
+        }
+        .filter-section {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #edf2f7;
+        }
+    </style>
+</head>
+<body>
+    <%- include('../navbar') %>
+
+    <div class="container py-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+            <div>
+                <h2 class="font-weight-bold text-dark mb-1">📊 รายงานสรุปยอดขาย</h2>
+                <p class="text-muted mb-0">วิเคราะห์ข้อมูลการขายและประสิทธิภาพของสินค้า</p>
+            </div>
+            <div class="mt-3 mt-md-0">
+                <button class="btn btn-outline-primary btn-modern px-4 mr-2" onclick="window.print()">
+                    🖨️ พิมพ์รายงาน
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="report-header-card">
+            <h6 class="font-weight-bold text-muted text-uppercase mb-3 small">ตัวกรองข้อมูล</h6>
+            <form action="/sales/report" method="GET" class="row align-items-end">
+                <div class="col-md-4 mb-3 mb-md-0">
+                    <label class="small font-weight-bold text-dark">ตั้งแต่วันที่</label>
+                    <input type="date" name="startDate" class="form-control form-control-modern" value="<%= startDate %>">
+                </div>
+                <div class="col-md-4 mb-3 mb-md-0">
+                    <label class="small font-weight-bold text-dark">ถึงวันที่</label>
+                    <input type="date" name="endDate" class="form-control form-control-modern" value="<%= endDate %>">
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary-modern px-4">ค้นหาข้อมูล</button>
+                    <a href="/sales/report" class="btn btn-light btn-modern px-3 ml-2">ล้างค่า</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="row mb-5">
+            <div class="col-md-4 mb-4">
+                <div class="stat-box success">
+                    <div class="small font-weight-bold text-uppercase mb-1">ยอดขายรวมสุทธิ</div>
+                    <h2 class="font-weight-bold mb-0">฿<%= totalSales.toLocaleString() %></h2>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="stat-box primary">
+                    <div class="small font-weight-bold text-uppercase mb-1">จำนวนรายการขาย</div>
+                    <h2 class="font-weight-bold mb-0"><%= sales.length %> รายการ</h2>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="stat-box info">
+                    <div class="small font-weight-bold text-uppercase mb-1">สินค้าที่ขายได้</div>
+                    <h2 class="font-weight-bold mb-0">
+                        <%= Object.values(productAnalysis).reduce((sum, p) => sum + p.qty, 0) %> ชิ้น
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Product Analysis Table -->
+            <div class="col-lg-12">
+                <h5 class="font-weight-bold text-dark mb-3">📦 วิเคราะห์รายสินค้า (Product Analysis)</h5>
+                <div class="table-responsive table-modern mb-5">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>ชื่อสินค้า</th>
+                                <th class="text-center">จำนวนที่ขายได้</th>
+                                <th class="text-right">รายได้รวม</th>
+                                <th class="text-center">สัดส่วนรายได้</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (Object.keys(productAnalysis).length > 0) { %>
+                                <% Object.keys(productAnalysis).forEach(pName => { %>
+                                    <% let percentage = (productAnalysis[pName].revenue / (totalSales || 1) * 100).toFixed(1); %>
+                                    <tr>
+                                        <td class="font-weight-bold text-dark"><%= pName %></td>
+                                        <td class="text-center">
+                                            <span class="badge badge-light px-3 py-2 rounded-pill font-weight-bold">
+                                                <%= productAnalysis[pName].qty %> ชิ้น
+                                            </span>
+                                        </td>
+                                        <td class="text-right font-weight-bold text-primary">฿<%= productAnalysis[pName].revenue.toLocaleString() %></td>
+                                        <td class="text-center">
+                                            <div class="progress" style="height: 8px; border-radius: 10px;">
+                                                <div class="progress-bar bg-info" role="progressbar" style="--progress-width: <%= percentage %>%;"></div>
+                                            </div>
+                                            <small class="text-muted"><%= percentage %>%</small>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted">ไม่พบข้อมูลการขายในพ่วงเวลาที่เลือก</td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Detailed Sales Log -->
+            <div class="col-lg-12">
+                <h5 class="font-weight-bold text-dark mb-3">📜 ประวัติการขายโดยละเอียด</h5>
+                <div class="table-responsive table-modern">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>วันที่/เวลา</th>
+                                <th>รายการสินค้า</th>
+                                <th>สมาชิก/ลูกค้า</th>
+                                <th>พนักงาน</th>
+                                <th class="text-center">ชำระโดย</th>
+                                <th class="text-right">ส่วนลด</th>
+                                <th class="text-right">ยอดสุทธิ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (sales.length > 0) { %>
+                                <% sales.forEach(sale => { %>
+                                    <tr>
+                                        <td class="small font-weight-bold">
+                                            <%= new Date(sale.date).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) %>
+                                        </td>
+                                        <td>
+                                            <div class="small">
+                                                <% sale.items.forEach((item, index) => { %>
+                                                    <div class="mb-1">
+                                                        • <%= item.product ? item.product.name : 'Unknown' %> 
+                                                        <span class="text-muted">(x<%= item.quantity %>)</span>
+                                                    </div>
+                                                <% }) %>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <% if (sale.member) { %>
+                                                <span class="text-dark font-weight-bold"><%= sale.member.name %></span>
+                                            <% } else { %>
+                                                <span class="text-muted">ลูกค้าทั่วไป</span>
+                                            <% } %>
+                                        </td>
+                                        <td class="small"><%= sale.employee ? sale.employee.name : '-' %></td>
+                                        <td class="text-center">
+                                            <span class="badge badge-light px-2 py-1 rounded-pill small"><%= sale.paymentMethod %></span>
+                                        </td>
+                                        <td class="text-right text-danger">-฿<%= sale.discount.toLocaleString() %></td>
+                                        <td class="text-right font-weight-bold text-dark">฿<%= sale.totalPrice.toLocaleString() %></td>
+                                    </tr>
+                                <% }) %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="7" class="text-center py-5 text-muted">ไม่มีข้อมูลการขาย</td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('../footer') %>
+
+    <script src="/js/jquery-3.4.1.slim.min.js"></script>
+    <script src="/js/popper.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top mb-4 py-3 modern-nav">
+    <div class="container">
+        <!-- Toggler for Mobile -->
+        <button class="navbar-toggler border-0" type="button" data-toggle="collapse" data-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Navbar Content Wrapper -->
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            
+            <!-- Left Menu Items (2 Items) -->
+            <ul class="navbar-nav w-100 order-1 order-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link nav-link-light px-3" href="/dashboard">🏠 DASHBOARD</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link nav-link-light px-3" href="/sales/newnewsale">🛒 STORE</a>
+                </li>
+            </ul>
+
+            <!-- Centered Logo Section (Order 0 for mobile, Order 1 for large screens) -->
+            <div class="navbar-brand-container order-0 order-lg-1">
+                <a class="navbar-brand d-flex flex-column align-items-center justify-content-center mx-0" href="/">
+                    <img src="/images/home/logo.png" height="42" class="mb-1 logo-img" alt="Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1162/1162456.png'">
+                </a>
+            </div>
+
+            <!-- Right Menu Items (2 Items / Dropdown) -->
+            <ul class="navbar-nav w-100 justify-content-end order-2">
+                <% if (typeof user !== 'undefined' && user) { %>
+                    <% if (user.role === 'Owner') { %>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-light px-3" href="/manage">📦 MANAGE</a>
+                        </li>
+                    <% } else { %>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-light px-3" href="/members">👥 MEMBERS</a>
+                        </li>
+                    <% } %>
+                    
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle nav-link-light px-3 font-weight-bold" href="#" id="userDropdown" data-toggle="dropdown">
+                            <span class="user-avatar">👤</span> <%= (user.username || 'USER').toUpperCase() %>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right border-0 shadow-lg light-dropdown">
+                            <% if (user.role) { %>
+                                <div class="dropdown-header text-muted small font-weight-bold">ACCOUNT ROLE: <%= user.role.toUpperCase() %></div>
+                            <% } %>
+                            <% if (user.role === 'Owner') { %>
+                                <a class="dropdown-item" href="/sales/report">📊 REPORT</a>
+                                <a class="dropdown-item" href="/employees/manage">👔 EMPLOYEES</a>
+                            <% } %>
+                            <a class="dropdown-item" href="/members">👥 MEMBERS</a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item text-danger font-weight-bold" href="/logout">🚪 LOGOUT</a>
+                        </div>
+                    </li>
+                <% } else { %>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-light px-3" href="/">📦 ABOUT</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-primary-modern btn-sm ml-lg-3 mt-2 mt-lg-0 px-4 shadow-sm" href="/login">LOGIN</a>
+                    </li>
+                <% } %>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<style>
+    /* Modern Light Theme Styles */
+    .modern-nav {
+        background-color: rgba(255, 255, 255, 0.95) !important;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+        border-bottom: 1px solid #edf2f7;
+        transition: all 0.3s ease;
+    }
+
+    .nav-link-light {
+        color: #4a5568 !important;
+        font-weight: 700;
+        letter-spacing: 1px;
+        font-size: 0.8rem;
+        transition: all 0.2s ease;
+        text-transform: uppercase;
+        position: relative;
+    }
+
+    .nav-link-light:hover {
+        color: #3182ce !important; /* Modern Blue */
+        transform: translateY(-1px);
+    }
+
+    .nav-link-light::after {
+        content: '';
+        position: absolute;
+        bottom: 5px;
+        left: 50%;
+        width: 0;
+        height: 2px;
+        background: #3182ce;
+        transition: all 0.3s ease;
+        transform: translateX(-50%);
+    }
+
+    .nav-link-light:hover::after {
+        width: 60%;
+    }
+
+    .logo-text-light {
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 2.5px;
+        color: #2d3748;
+        text-transform: uppercase;
+        margin-top: -2px;
+    }
+
+    .logo-img {
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .navbar-brand:hover .logo-img {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .navbar-brand-container {
+        min-width: 140px;
+        text-align: center;
+    }
+
+    /* User Avatar Style */
+    .user-avatar {
+        background: #ebf8ff;
+        color: #3182ce;
+        padding: 4px 8px;
+        border-radius: 50%;
+        margin-right: 5px;
+        font-size: 0.9rem;
+    }
+
+    /* Desktop centering logic */
+    @media (min-width: 992px) {
+        .navbar-nav.w-100 {
+            flex: 1 1 0;
+        }
+        .navbar-brand-container {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+    }
+
+    /* Light Dropdown Customization */
+    .light-dropdown {
+        border-radius: 15px;
+        margin-top: 15px;
+        padding: 10px;
+        border: 1px solid #edf2f7 !important;
+    }
+
+    .light-dropdown .dropdown-item {
+        color: #4a5568;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 10px 15px;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+
+    .light-dropdown .dropdown-item:hover {
+        background-color: #f7fafc;
+        color: #3182ce;
+        transform: translateX(5px);
+    }
+
+    /* Mobile adjustments */
+    @media (max-width: 991px) {
+        .navbar-brand-container {
+            margin-bottom: 20px;
+        }
+        .navbar-nav {
+            text-align: center;
+            padding: 10px 0;
+        }
+        .nav-link-light::after { display: none; }
+    }
+</style>

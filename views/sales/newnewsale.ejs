@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store - LAGLOUNGE POS</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/modern.css">
+    <style>
+        body { height: 100vh; overflow: hidden; background-color: #f8fafc; }
+        .pos-wrapper { display: flex; height: calc(100vh - 100px); gap: 20px; padding: 20px; }
+        .product-section { flex: 1; overflow-y: auto; background: white; border-radius: 20px; padding: 25px; box-shadow: var(--shadow); }
+        .cart-section { width: 450px; background: white; border-radius: 20px; display: flex; flex-direction: column; box-shadow: var(--shadow); overflow: hidden; border: 1px solid #edf2f7; }
+        
+        .pos-product-card { border: 1px solid #edf2f7; border-radius: 15px; cursor: pointer; transition: all 0.2s; background: #fff; height: 100%; position: relative; }
+        .pos-product-card:hover { border-color: var(--primary); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+        .pos-product-img { aspect-ratio: 1 / 1.414; object-fit: cover; border-radius: 12px; width: 100%; background: #f8f9fc; margin: 0 auto; display: block; }
+        
+        .cart-items { flex: 1; overflow-y: auto; padding: 20px; }
+        .cart-item { display: flex; align-items: center; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #f1f1f1; }
+        .cart-summary { background: #f8fafc; padding: 25px; border-top: 1px solid #edf2f7; }
+        
+        .qty-btn { width: 32px; height: 32px; border-radius: 10px; border: 1px solid #e2e8f0; background: white; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        .qty-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        
+        .pay-method-btn { border: 2px solid #edf2f7; border-radius: 12px; padding: 12px; background: white; transition: all 0.2s; cursor: pointer; text-align: center; flex: 1; }
+        .pay-method-btn:hover { border-color: var(--primary); background: #f0f7ff; }
+        .pay-method-btn.active { border-color: var(--primary); background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(49, 130, 206, 0.3); }
+        
+        .search-container { position: sticky; top: 0; background: white; z-index: 10; padding-bottom: 20px; border-bottom: 1px solid #f1f1f1; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <%- include("../navbar") %>
+
+    <div class="pos-wrapper">
+        <!-- Left: Product Selection -->
+        <div class="product-section">
+            <div class="search-container">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="font-weight-bold text-dark mb-0">🎮 เลือกเกม</h4>
+                    <div class="input-group" style="width: 350px;">
+                        <input type="text" id="searchProduct" class="form-control form-control-modern" placeholder="🔍 ค้นหาชื่อเกม หรือรหัสเกม...">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" id="productList">
+                <% products.forEach(product => { %>
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-4 product-item" data-name="<%= product.name %>">
+                        <div class="pos-product-card p-3" 
+                            data-product-id="<%= product._id %>"
+                            data-product-name="<%= product.name %>"
+                            data-product-price="<%= product.price %>"
+                            data-product-stock="<%= product.stock %>"
+                            onclick="addToCart(this)">
+                            <img src="/images/products/<%= product.image %>" class="pos-product-img mb-3" onerror="this.src='https://via.placeholder.com/150?text=No+Image'" >
+                            <div>
+                                <div class="font-weight-bold text-dark text-truncate mb-1"><%= product.name %></div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-primary font-weight-bold">฿<%= product.price.toLocaleString() %></span>
+                                    <span class="badge <%= product.stock > 10 ? 'badge-light text-muted' : 'badge-warning text-dark' %> small px-2 py-1 rounded-pill">
+                                        คงเหลือ: <%= product.stock %>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+
+        <!-- Right: Cart & Checkout -->
+        <div class="cart-section">
+            <div class="p-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+                <h5 class="font-weight-bold mb-0 text-dark">🛒 ตะกร้าเกม</h5>
+                <button class="btn btn-sm btn-outline-danger btn-modern px-3" onclick="clearCart()">ล้างตะกร้า</button>
+            </div>
+
+            <div class="cart-items" id="cartItems">
+                <div class="text-center text-muted mt-5">
+                    <div style="font-size: 4rem; opacity: 0.1;">🛍️</div>
+                    <p class="mt-3 font-weight-bold">ตะกร้ายังว่างอยู่</p>
+                    <p class="small">คลิกที่รายการสินค้าด้านซ้ายเพื่อเริ่มการขาย</p>
+                </div>
+            </div>
+
+            <div class="cart-summary">
+                <!-- Member Selection -->
+                <div class="form-group mb-4">
+                    <label class="small font-weight-bold text-muted text-uppercase letter-spacing-1">ข้อมูลสมาชิก / ลูกค้า</label>
+                    <select id="memberSelect" class="form-control form-control-modern shadow-sm">
+                        <option value="">-- ลูกค้าทั่วไป (Walk-in) --</option>
+                        <% members.forEach(m => { %>
+                            <option value="<%= m._id %>"><%= m.name %> (แต้ม: <%= m.points %>)</option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted font-weight-bold">รวมเป็นเงิน</span>
+                    <span class="font-weight-bold text-dark" id="subtotal">฿0.00</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3 align-items-center">
+                    <span class="text-muted font-weight-bold">ส่วนลดพิเศษ</span>
+                    <div class="input-group input-group-sm" style="width: 140px;">
+                        <div class="input-group-prepend"><span class="input-group-text bg-white border-right-0 text-muted">฿</span></div>
+                        <input type="number" id="discountInput" class="form-control border-left-0 text-right font-weight-bold text-danger" value="0" onchange="updateTotal()" onkeyup="updateTotal()">
+                    </div>
+                </div>
+                
+                <div class="p-3 bg-white rounded-lg mb-4 border shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="font-weight-bold mb-0 text-dark">ยอดชำระสุทธิ</h5>
+                        <h4 class="font-weight-bold text-primary mb-0" id="totalPrice">฿0.00</h4>
+                    </div>
+                </div>
+
+                <label class="small font-weight-bold text-muted text-uppercase letter-spacing-1 mb-2">ช่องทางการชำระเงิน</label>
+                <div class="d-flex mb-4" style="gap: 10px;">
+                    <div class="pay-method-btn active" data-method="Cash">
+                        <div class="h4 mb-1">💵</div>
+                        <div class="small font-weight-bold">เงินสด</div>
+                    </div>
+                    <div class="pay-method-btn" data-method="QR Code">
+                        <div class="h4 mb-1">📱</div>
+                        <div class="small font-weight-bold">QR Code</div>
+                    </div>
+                    <div class="pay-method-btn" data-method="Credit Card">
+                        <div class="h4 mb-1">💳</div>
+                        <div class="small font-weight-bold">บัตรเครดิต</div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary-modern btn-block btn-lg py-3 shadow-lg font-weight-bold" onclick="checkout()">
+                    ✅ ยืนยันและพิมพ์ใบเสร็จ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+        let currentMethod = 'Cash';
+
+        // Payment Method Selection
+        document.querySelectorAll('.pay-method-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.pay-method-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentMethod = this.dataset.method;
+            });
+        });
+
+        // Search Product
+        document.getElementById('searchProduct').addEventListener('keyup', function() {
+            let filter = this.value.toLowerCase();
+            document.querySelectorAll('.product-item').forEach(item => {
+                if (item.dataset.name.toLowerCase().includes(filter)) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+
+        function addToCart(element) {
+            const id = element.dataset.productId;
+            const name = element.dataset.productName;
+            const price = parseFloat(element.dataset.productPrice);
+            const stock = parseInt(element.dataset.productStock);
+
+            if (stock <= 0) {
+                return alert('สินค้าหมดชั่วคราว!');
+            }
+            const existing = cart.find(item => item.productId === id);
+            if (existing) {
+                if (existing.quantity < stock) {
+                    existing.quantity++;
+                } else {
+                    alert('สินค้าในสต็อกไม่พอ!');
+                }
+            } else {
+                cart.push({ productId: id, name, price, quantity: 1, stock });
+            }
+            renderCart();
+        }
+
+        function updateQty(id, delta) {
+            const item = cart.find(i => i.productId === id);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i.productId !== id);
+                } else if (item.quantity > item.stock) {
+                    item.quantity = item.stock;
+                    alert('สินค้าในสต็อกไม่พอ!');
+                }
+            }
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="text-center text-muted mt-5"><div style="font-size: 4rem; opacity: 0.1;">🛍️</div><p class="mt-3 font-weight-bold">ตะกร้ายังว่างอยู่</p><p class="small">คลิกที่รายการสินค้าด้านซ้ายเพื่อเริ่มการขาย</p></div>`;
+                updateTotal();
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div class="flex-grow-1">
+                        <div class="font-weight-bold small text-dark">${item.name}</div>
+                        <div class="text-primary small font-weight-bold">฿${item.price.toLocaleString()}</div>
+                    </div>
+                    <div class="d-flex align-items-center ml-3">
+                        <button class="qty-btn" onclick="updateQty('${item.productId}', -1)">-</button>
+                        <span class="mx-2 font-weight-bold text-dark" style="min-width: 20px; text-align: center;">${item.quantity}</span>
+                        <button class="qty-btn" onclick="updateQty('${item.productId}', 1)">+</button>
+                    </div>
+                    <div class="ml-3 text-right" style="width: 80px;">
+                        <div class="font-weight-bold text-dark">฿${(item.price * item.quantity).toLocaleString()}</div>
+                    </div>
+                </div>
+            `).join('');
+            updateTotal();
+        }
+
+        function updateTotal() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const discount = parseFloat(document.getElementById('discountInput').value) || 0;
+            const total = Math.max(0, subtotal - discount);
+
+            document.getElementById('subtotal').innerText = `฿${subtotal.toLocaleString()}`;
+            document.getElementById('totalPrice').innerText = `฿${total.toLocaleString()}`;
+        }
+
+        function clearCart() {
+            if (cart.length > 0 && confirm('ต้องการล้างตะกร้าสินค้าใช่หรือไม่?')) {
+                cart = [];
+                renderCart();
+            }
+        }
+
+        async function checkout() {
+            if (cart.length === 0) {
+                alert("กรุณาเลือกสินค้าก่อนทำรายการขาย");
+                return;
+            }
+
+            const memberId = document.getElementById("memberSelect").value;
+            const discount = parseFloat(document.getElementById("discountInput").value) || 0;
+
+            const saleData = {
+                memberId: memberId || null,
+                items: cart.map(item => ({
+                    productId: item.productId,
+                    quantity: item.quantity
+                })),
+                paymentMethod: currentMethod,
+                discount: discount
+            };
+
+            try {
+                const response = await fetch("/sales/insert", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(saleData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert("ทำรายการขายสำเร็จ!");
+                    window.location.reload();
+                } else {
+                    alert("เกิดข้อผิดพลาดในการทำรายการ: " + result.error);
+                }
+            } catch (error) {
+                console.error("Error during checkout:", error);
+                alert("เกิดข้อผิดพลาดในการเชื่อมต่อกับเซิร์ฟเวอร์");
+            }
+        }
+    </script>
+
+    <script src="/js/jquery-3.4.1.slim.min.js"></script>
+    <script src="/js/popper.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+</body>
+</html>

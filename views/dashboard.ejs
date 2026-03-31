@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แดชบอร์ด - LAGLOUNGE POS</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/modern.css">
+    <style>
+        .stat-card {
+            border: none;
+            border-radius: 20px;
+            padding: 1.5rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        .stat-icon {
+            position: absolute;
+            right: -10px;
+            bottom: -10px;
+            font-size: 5rem;
+            opacity: 0.2;
+            transform: rotate(-15deg);
+        }
+        .quick-link-card {
+            border: none;
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            background: white;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            text-decoration: none !important;
+            display: block;
+            height: 100%;
+        }
+        .quick-link-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            background: #f8fbff;
+        }
+        .quick-link-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        .welcome-banner {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            border-left: 5px solid var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <%- include('navbar') %>
+
+    <div class="container py-4">
+        <% if (locals.error) { %>
+            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-pill px-4 mb-4" role="alert">
+                <strong>แจ้งเตือน:</strong> <%= error %>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+        <% } %>
+
+        <div class="welcome-banner">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="font-weight-bold text-dark mb-1">สวัสดีคุณ <%= user.username %>! 👋</h2>
+                    <p class="text-muted mb-0">ยินดีต้อนรับกลับสู่ระบบจัดการร้านค้าของคุณ วันนี้เป็นวันที่ดีสำหรับการขาย!</p>
+                </div>
+                <div class="col-md-4 text-md-right mt-3 mt-md-0">
+                    <span class="badge badge-primary px-4 py-2 rounded-pill font-weight-bold">
+                        สิทธิ์การใช้งาน: <%= user.role %>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="row mb-5">
+            <div class="col-md-3 mb-4">
+                <div class="stat-card bg-primary">
+                    <h6 class="text-uppercase small font-weight-bold opacity-75">สินค้าทั้งหมด</h6>
+                    <h2 class="font-weight-bold mb-0"><%= stats.products %></h2>
+                    <span class="stat-icon">📦</span>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-card bg-success">
+                    <h6 class="text-uppercase small font-weight-bold opacity-75">สมาชิกทั้งหมด</h6>
+                    <h2 class="font-weight-bold mb-0"><%= stats.members %></h2>
+                    <span class="stat-icon">👥</span>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-card bg-info">
+                    <h6 class="text-uppercase small font-weight-bold opacity-75">รายการขาย</h6>
+                    <h2 class="font-weight-bold mb-0"><%= stats.sales %></h2>
+                    <span class="stat-icon">💰</span>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-card bg-warning">
+                    <h6 class="text-uppercase small font-weight-bold opacity-75">พนักงาน</h6>
+                    <h2 class="font-weight-bold mb-0"><%= stats.employees %></h2>
+                    <span class="stat-icon">👔</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <h4 class="font-weight-bold mb-4 text-dark">เมนูจัดการด่วน</h4>
+        <div class="row">
+            <div class="col-md-3 col-sm-6 mb-4">
+                <a href="/sales/newnewsale" class="quick-link-card">
+                    <span class="quick-link-icon">🛒</span>
+                    <h5 class="font-weight-bold text-dark mb-1">หน้าขาย (POS)</h5>
+                    <p class="text-muted small mb-0">ทำรายการขายสินค้า</p>
+                </a>
+            </div>
+            
+            <% if (user.role === 'Owner') { %>
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <a href="/manage" class="quick-link-card">
+                        <span class="quick-link-icon">📦</span>
+                        <h5 class="font-weight-bold text-dark mb-1">จัดการสินค้า</h5>
+                        <p class="text-muted small mb-0">เพิ่ม/แก้ไข รายการสินค้า</p>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <a href="/sales/report" class="quick-link-card">
+                        <span class="quick-link-icon">📊</span>
+                        <h5 class="font-weight-bold text-dark mb-1">รายงานยอดขาย</h5>
+                        <p class="text-muted small mb-0">ดูสรุปผลประกอบการ</p>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <a href="/employees/manage" class="quick-link-card">
+                        <span class="quick-link-icon">👔</span>
+                        <h5 class="font-weight-bold text-dark mb-1">จัดการพนักงาน</h5>
+                        <p class="text-muted small mb-0">จัดการสิทธิ์และข้อมูล</p>
+                    </a>
+                </div>
+            <% } %>
+
+            <div class="col-md-3 col-sm-6 mb-4">
+                <a href="/members" class="quick-link-card">
+                    <span class="quick-link-icon">👥</span>
+                    <h5 class="font-weight-bold text-dark mb-1">จัดการสมาชิก</h5>
+                    <p class="text-muted small mb-0">ข้อมูลลูกค้าและแต้มสะสม</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <%- include('footer') %>
+
+    <script src="/js/jquery-3.4.1.slim.min.js"></script>
+    <script src="/js/popper.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+</body>
+</html>

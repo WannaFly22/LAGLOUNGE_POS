@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %> - LAGLOUNGE POS</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/css/modern.css" />
+    <style>
+        .form-card {
+            background: white;
+            border-radius: 25px;
+            box-shadow: var(--shadow-lg);
+            padding: 3rem;
+            border: 1px solid #edf2f7;
+        }
+        .form-label {
+            font-weight: 700;
+            color: #4a5568;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.6rem;
+        }
+        .upload-area {
+            border: 2px dashed #e2e8f0;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            background: #f8fafc;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: #f0f7ff;
+        }
+    </style>
+</head>
+<body>
+    <%- include('navbar') %>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="mb-4">
+                    <a href="/manage" class="text-primary font-weight-bold small">← กลับไปหน้าจัดการเกม</a>
+                    <h2 class="font-weight-bold text-dark mt-2">เพิ่มเกมใหม่</h2>
+                    <p class="text-muted">กรอกข้อมูลรายละเอียดเกมให้ครบถ้วนเพื่อเพิ่มเข้าสู่ระบบ</p>
+                </div>
+
+                <div class="form-card">
+                    <form action="/insert" method="POST" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-8 mb-4">
+                                <label class="form-label">ชื่อเกม</label>
+                                <input type="text" class="form-control form-control-modern" name="name" placeholder="ระบุชื่อเกม" required>
+                            </div>
+                            <div class="col-md-4 mb-4">
+                                <label class="form-label">ราคา (บาท)</label>
+                                <input type="number" class="form-control form-control-modern" name="price" placeholder="0.00" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label">หมวดหมู่</label>
+                                <select name="category" class="form-control form-control-modern" required>
+                                    <option value="">-- เลือกหมวดหมู่ --</option>
+                                    <option value="PC Games">PC Games</option>
+                                    <option value="Console Games">Console Games</option>
+                                    <option value="Mobile Games">Mobile Games</option>
+                                    <option value="Gaming Accessories">Gaming Accessories</option>
+                                    <option value="อื่นๆ">อื่นๆ</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label">จำนวนสต็อกเริ่มต้น</label>
+                                <input type="number" class="form-control form-control-modern" name="stock" placeholder="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label">รูปภาพเกม</label>
+                            <div class="upload-area" onclick="document.getElementById('imageInput').click()">
+                                <div class="h2 mb-2">🎮</div>
+                                <div class="text-muted small font-weight-bold">คลิกเพื่อเลือกรูปภาพเกม</div>
+                                <input type="file" id="imageInput" name="image" class="d-none" onchange="previewImage(this)">
+                                <div id="imageName" class="mt-2 small text-primary font-weight-bold"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-5">
+                            <label class="form-label">รายละเอียดเกม</label>
+                            <textarea class="form-control form-control-modern" name="description" rows="4" placeholder="ระบุรายละเอียดเพิ่มเติมของเกม..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-end" style="gap: 15px;">
+                            <a href="/manage" class="btn btn-light btn-modern px-4">ยกเลิก</a>
+                            <button type="submit" class="btn btn-primary-modern px-5 shadow-lg">บันทึกข้อมูลเกม</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('footer') %>
+
+    <script>
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                document.getElementById('imageName').textContent = "เลือกไฟล์แล้ว: " + input.files[0].name;
+            }
+        }
+    </script>
+
+    <script src="/js/jquery-3.4.1.slim.min.js"></script>
+    <script src="/js/popper.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+</body>
+</html>

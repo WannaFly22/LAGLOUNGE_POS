@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ - LAGLOUNGE POS</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/modern.css">
+    <style>
+        body { 
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            padding: 3rem 2.5rem;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .logo-box {
+            width: 80px;
+            height: 80px;
+            background: #ebf8ff;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2.5rem;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+        }
+        .form-label {
+            font-weight: 700;
+            color: #4a5568;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+        .type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 2rem;
+        }
+        .type-option {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            border: 2px solid #edf2f7;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #718096;
+        }
+        .type-option.active {
+            border-color: var(--primary);
+            background: #f0f7ff;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-header">
+            <div class="logo-box">📦</div>
+            <h3 class="font-weight-bold text-dark">เข้าสู่ระบบ ITMI POS</h3>
+            <p class="text-muted small">กรุณาระบุข้อมูลเพื่อเข้าใช้งานระบบจัดการร้านค้า</p>
+        </div>
+
+        <% if (locals.message) { %>
+            <div class="alert alert-danger border-0 shadow-sm rounded-pill text-center py-2 mb-4 small font-weight-bold">
+                ⚠️ <%= message %>
+            </div>
+        <% } %>
+
+        <form action="/login" method="POST" id="loginForm">
+            <input type="hidden" name="type" id="userType" value="employee">
+            
+            <label class="form-label">ประเภทผู้ใช้งาน</label>
+            <div class="type-selector">
+                <div class="type-option active" onclick="setType('employee', this)">
+                    👔 พนักงาน
+                </div>
+                <div class="type-option" onclick="setType('member', this)">
+                    👥 สมาชิก
+                </div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="form-label">อีเมล / ชื่อผู้ใช้</label>
+                <input type="text" name="email" class="form-control form-control-modern" placeholder="example@email.com" required>
+            </div>
+
+            <div class="form-group mb-4">
+                <label class="form-label">รหัสผ่าน</label>
+                <input type="password" name="password" class="form-control form-control-modern" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary-modern btn-block py-3 shadow-lg font-weight-bold">
+                เข้าสู่ระบบตอนนี้
+            </button>
+        </form>
+
+        <div class="text-center mt-5">
+            <p class="text-muted small mb-2">ยังไม่มีบัญชีสมาชิก?</p>
+            <a href="/register" class="btn btn-outline-light btn-sm text-primary font-weight-bold border-0">
+                สมัครสมาชิกใหม่ที่นี่
+            </a>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="/" class="text-muted small font-weight-bold">← กลับหน้าหลัก</a>
+        </div>
+    </div>
+
+    <script>
+        function setType(type, element) {
+            document.getElementById('userType').value = type;
+            document.querySelectorAll('.type-option').forEach(opt => opt.classList.remove('active'));
+            element.classList.add('active');
+        }
+    </script>
+
+    <script src="/js/jquery-3.4.1.slim.min.js"></script>
+    <script src="/js/popper.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+</body>
+</html>
